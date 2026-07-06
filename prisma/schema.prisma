@@ -1,0 +1,152 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  INVENTORY
+  VIEWER
+}
+
+enum LocationType {
+  STORAGE
+  OFFICE
+  VILLA
+  WAREHOUSE
+  CONTAINER
+}
+
+enum TransactionType {
+  PURCHASE
+  ISSUE
+  TRANSFER
+  RETURN
+  CONSUMPTION
+  ADJUSTMENT
+}
+
+enum ItemClass {
+  INVENTORY
+  OFFICE_ASSET
+  EQUIPMENT
+}
+
+model User {
+  id        String   @id @default(cuid())
+  username  String   @unique
+  password  String
+  fullName  String
+  role      UserRole @default(INVENTORY)
+  createdAt DateTime @default(now())
+}
+
+model Project {
+  id        String   @id @default(cuid())
+  code      String   @unique
+  name      String
+
+  locations Location[]
+}
+
+model Location {
+  id        String @id @default(cuid())
+  code      String @unique
+  name      String
+  type      LocationType
+
+  projectId String
+  project   Project @relation(fields:[projectId], references:[id])
+
+  transactionsFrom Transaction[] @relation("FromLocation")
+  transactionsTo   Transaction[] @relation("ToLocation")
+}
+
+model Category {
+  id    String @id @default(cuid())
+  name  String @unique
+
+  items InventoryItem[]
+}
+
+model Brand {
+  id    String @id @default(cuid())
+  name  String @unique
+
+  items InventoryItem[]
+}
+
+model Unit {
+  id    String @id @default(cuid())
+  name  String @unique
+
+  items InventoryItem[]
+}
+
+model Supplier {
+  id    String @id @default(cuid())
+  name  String @unique
+  phone String?
+  email String?
+
+  items InventoryItem[]
+}
+
+model InventoryItem {
+  id            String @id @default(cuid())
+
+  itemCode      String @unique
+  name          String
+  soraniName    String?
+
+  itemClass     ItemClass
+
+  openingStock  Int
+  currentStock  Int
+
+  unitPrice     Decimal @db.Decimal(12,2)
+
+  shelf         String?
+  box           String?
+
+  notes         String?
+
+  categoryId String?
+  brandId String?
+  supplierId String?
+  unitId String?
+
+  category Category? @relation(fields:[categoryId], references:[id])
+  brand Brand? @relation(fields:[brandId], references:[id])
+  supplier Supplier? @relation(fields:[supplierId], references:[id])
+  unit Unit? @relation(fields:[unitId], references:[id])
+
+  transactions Transaction[]
+}
+
+model Transaction {
+  id String @id @default(cuid())
+
+  transactionNo String @unique
+
+  type TransactionType
+
+  quantity Int
+
+  itemId String
+  item InventoryItem @relation(fields:[itemId], references:[id])
+
+  fromLocationId String?
+  fromLocation Location? @relation("FromLocation", fields:[fromLocationId], references:[id])
+
+  toLocationId String?
+  toLocation Location? @relation("ToLocation", fields:[toLocationId], references:[id])
+
+  createdAt DateTime @default(now())
+
+  notes String?
+}
