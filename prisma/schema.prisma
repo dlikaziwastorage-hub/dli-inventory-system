@@ -10,15 +10,19 @@ datasource db {
 enum UserRole {
   ADMIN
   INVENTORY
+  ENGINEER
+  ACCOUNTANT
   VIEWER
 }
 
 enum LocationType {
-  STORAGE
-  OFFICE
-  VILLA
   WAREHOUSE
   CONTAINER
+  OUTDOOR_STORAGE
+  VILLA
+  APARTMENT
+  BUILDING
+  OFFICE
 }
 
 enum TransactionType {
@@ -37,95 +41,112 @@ enum ItemClass {
 }
 
 model User {
-  id        String   @id @default(cuid())
-  username  String   @unique
-  password  String
-  fullName  String
-  role      UserRole @default(INVENTORY)
+  id       String   @id @default(cuid())
+  username String   @unique
+  password String
+  fullName String
+  role     UserRole @default(INVENTORY)
+
   createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model Project {
-  id        String   @id @default(cuid())
-  code      String   @unique
-  name      String
+  id   String @id @default(cuid())
+  code String @unique
+  name String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   locations Location[]
 }
 
 model Location {
-  id        String @id @default(cuid())
-  code      String @unique
-  name      String
-  type      LocationType
+  id   String       @id @default(cuid())
+  code String       @unique
+  name String
+  type LocationType
 
   projectId String
-  project   Project @relation(fields:[projectId], references:[id])
+  project   Project @relation(fields: [projectId], references: [id])
 
   transactionsFrom Transaction[] @relation("FromLocation")
   transactionsTo   Transaction[] @relation("ToLocation")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model Category {
-  id    String @id @default(cuid())
-  name  String @unique
+  id   String @id @default(cuid())
+  name String @unique
 
   items InventoryItem[]
 }
 
 model Brand {
-  id    String @id @default(cuid())
-  name  String @unique
+  id   String @id @default(cuid())
+  name String @unique
 
   items InventoryItem[]
 }
 
 model Unit {
-  id    String @id @default(cuid())
-  name  String @unique
+  id   String @id @default(cuid())
+  name String @unique
 
   items InventoryItem[]
 }
 
 model Supplier {
-  id    String @id @default(cuid())
-  name  String @unique
-  phone String?
-  email String?
+  id      String  @id @default(cuid())
+  name    String  @unique
+  phone   String?
+  email   String?
+  address String?
 
   items InventoryItem[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model InventoryItem {
-  id            String @id @default(cuid())
+  id String @id @default(cuid())
 
-  itemCode      String @unique
-  name          String
-  soraniName    String?
+  itemCode   String  @unique
+  name       String
+  soraniName String?
 
-  itemClass     ItemClass
+  itemClass ItemClass
 
-  openingStock  Int
-  currentStock  Int
+  openingStock Int @default(0)
+  currentStock Int @default(0)
 
-  unitPrice     Decimal @db.Decimal(12,2)
+  unitPrice Decimal @db.Decimal(12, 2)
 
-  shelf         String?
-  box           String?
+  shelf   String?
+  box     String?
+  barcode String?
+  qrCode  String?
 
-  notes         String?
+  notes String?
 
   categoryId String?
-  brandId String?
+  brandId    String?
   supplierId String?
-  unitId String?
+  unitId     String?
 
-  category Category? @relation(fields:[categoryId], references:[id])
-  brand Brand? @relation(fields:[brandId], references:[id])
-  supplier Supplier? @relation(fields:[supplierId], references:[id])
-  unit Unit? @relation(fields:[unitId], references:[id])
+  category Category? @relation(fields: [categoryId], references: [id])
+  brand    Brand?    @relation(fields: [brandId], references: [id])
+  supplier Supplier? @relation(fields: [supplierId], references: [id])
+  unit     Unit?     @relation(fields: [unitId], references: [id])
 
   transactions Transaction[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model Transaction {
@@ -138,15 +159,16 @@ model Transaction {
   quantity Int
 
   itemId String
-  item InventoryItem @relation(fields:[itemId], references:[id])
+  item   InventoryItem @relation(fields: [itemId], references: [id])
 
   fromLocationId String?
-  fromLocation Location? @relation("FromLocation", fields:[fromLocationId], references:[id])
+  fromLocation   Location? @relation("FromLocation", fields: [fromLocationId], references: [id])
 
   toLocationId String?
-  toLocation Location? @relation("ToLocation", fields:[toLocationId], references:[id])
-
-  createdAt DateTime @default(now())
+  toLocation   Location? @relation("ToLocation", fields: [toLocationId], references: [id])
 
   notes String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
