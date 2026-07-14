@@ -1,62 +1,84 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
+import { ItemClass } from "@prisma/client";
 import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
 
 export async function createItem(formData: FormData) {
-  const itemCode = formData.get("itemCode") as string;
-  const name = formData.get("name") as string;
-  const soraniName = formData.get("soraniName") as string;
-
-  const categoryId = formData.get("categoryId") as string;
-  const unitId = formData.get("unitId") as string;
-  const supplierId = formData.get("supplierId") as string;
-
-  const unitPrice = Number(formData.get("unitPrice"));
-
   await prisma.inventoryItem.create({
     data: {
-      itemCode,
-      name,
-      soraniName,
-      categoryId: categoryId || null,
-      unitId: unitId || null,
-      supplierId: supplierId || null,
-      itemClass: "INVENTORY",
-      openingStock: 0,
-      currentStock: 0,
-      unitPrice,
+      itemCode: formData.get("itemCode")?.toString() || "",
+      name: formData.get("name")?.toString() || "",
+      soraniName: formData.get("soraniName")?.toString() || null,
+
+      itemClass:
+        (formData.get("itemClass") as ItemClass) ??
+        ItemClass.INVENTORY,
+
+      openingStock: Number(formData.get("openingStock") || 0),
+      currentStock: Number(formData.get("openingStock") || 0),
+
+      minimumStock: Number(formData.get("minimumStock") || 0),
+      maximumStock:
+        formData.get("maximumStock")
+          ? Number(formData.get("maximumStock"))
+          : null,
+
+      costPrice: Number(formData.get("costPrice") || 0),
+      sellingPrice: Number(formData.get("sellingPrice") || 0),
+
+      shelf: formData.get("shelf")?.toString() || null,
+      box: formData.get("box")?.toString() || null,
+      barcode: formData.get("barcode")?.toString() || null,
+      qrCode: formData.get("qrCode")?.toString() || null,
+      notes: formData.get("notes")?.toString() || null,
+
+      categoryId: formData.get("categoryId")?.toString() || null,
+      brandId: formData.get("brandId")?.toString() || null,
+      supplierId: formData.get("supplierId")?.toString() || null,
+      unitId: formData.get("unitId")?.toString() || null,
+
+      isActive: true,
     },
   });
 
   redirect("/dashboard/inventory");
 }
 
-export async function updateItem(formData: FormData) {
-  const id = formData.get("id") as string;
-
-  const itemCode = formData.get("itemCode") as string;
-  const name = formData.get("name") as string;
-  const soraniName = formData.get("soraniName") as string;
-
-  const categoryId = formData.get("categoryId") as string;
-  const unitId = formData.get("unitId") as string;
-  const supplierId = formData.get("supplierId") as string;
-
-  const unitPrice = Number(formData.get("unitPrice"));
-
+export async function updateItem(id: string, formData: FormData) {
   await prisma.inventoryItem.update({
-    where: {
-      id,
-    },
+    where: { id },
     data: {
-      itemCode,
-      name,
-      soraniName,
-      categoryId: categoryId || null,
-      unitId: unitId || null,
-      supplierId: supplierId || null,
-      unitPrice,
+      itemCode: formData.get("itemCode")?.toString() || "",
+      name: formData.get("name")?.toString() || "",
+      soraniName: formData.get("soraniName")?.toString() || null,
+
+      itemClass:
+        (formData.get("itemClass") as ItemClass) ??
+        ItemClass.INVENTORY,
+
+      openingStock: Number(formData.get("openingStock") || 0),
+
+      minimumStock: Number(formData.get("minimumStock") || 0),
+      maximumStock:
+        formData.get("maximumStock")
+          ? Number(formData.get("maximumStock"))
+          : null,
+
+      costPrice: Number(formData.get("costPrice") || 0),
+      sellingPrice: Number(formData.get("sellingPrice") || 0),
+
+      shelf: formData.get("shelf")?.toString() || null,
+      box: formData.get("box")?.toString() || null,
+      barcode: formData.get("barcode")?.toString() || null,
+      qrCode: formData.get("qrCode")?.toString() || null,
+      notes: formData.get("notes")?.toString() || null,
+
+      categoryId: formData.get("categoryId")?.toString() || null,
+      brandId: formData.get("brandId")?.toString() || null,
+      supplierId: formData.get("supplierId")?.toString() || null,
+      unitId: formData.get("unitId")?.toString() || null,
     },
   });
 
@@ -64,11 +86,14 @@ export async function updateItem(formData: FormData) {
 }
 
 export async function deleteItem(id: string) {
-  await prisma.inventoryItem.delete({
+  await prisma.inventoryItem.update({
     where: {
       id,
     },
+    data: {
+      isActive: false,
+    },
   });
 
-  redirect("/dashboard/inventory");
+  revalidatePath("/dashboard/inventory");
 }

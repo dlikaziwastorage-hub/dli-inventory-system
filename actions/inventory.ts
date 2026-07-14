@@ -1,6 +1,7 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
+import { ItemClass } from "@prisma/client";
 
 export async function getInventoryItems() {
   return await prisma.inventoryItem.findMany({

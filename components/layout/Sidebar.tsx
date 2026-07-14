@@ -14,6 +14,7 @@ import {
   FileBarChart,
   Settings,
   Users,
+  ArrowRightLeft,
 } from "lucide-react";
 
 const menu = [
@@ -47,6 +48,11 @@ const menu = [
     href: "/dashboard/purchasing",
     icon: ShoppingCart,
   },
+  {
+  title: "Issue Materials",
+  href: "/dashboard/issues",
+  icon: ArrowRightLeft,
+},
   {
     title: "Projects",
     href: "/dashboard/projects",

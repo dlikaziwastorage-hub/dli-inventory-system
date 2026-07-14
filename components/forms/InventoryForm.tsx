@@ -15,18 +15,25 @@ interface InventoryItem {
   itemCode: string;
   name: string;
   soraniName: string | null;
+  itemClass: string;
+  openingStock: number;
+  minimumStock: number;
+  maximumStock: number | null;
+  costPrice: number;
+  sellingPrice: number;
+  shelf: string | null;
+  box: string | null;
+  barcode: string | null;
+  qrCode: string | null;
+  notes: string | null;
   categoryId: string | null;
   unitId: string | null;
-  unitPrice: any;
 }
 
 interface InventoryFormProps {
   action: (formData: FormData) => void | Promise<void>;
-
   categories: Category[];
-
   units: Unit[];
-
   item?: InventoryItem;
 }
 
@@ -51,7 +58,7 @@ export default function InventoryForm({
         <div className="grid grid-cols-2 gap-6">
 
           <div>
-            <label className="mb-2 block font-medium">
+            <label className="block mb-2 font-medium">
               Item Code
             </label>
 
@@ -64,7 +71,7 @@ export default function InventoryForm({
           </div>
 
           <div>
-            <label className="mb-2 block font-medium">
+            <label className="block mb-2 font-medium">
               Item Name
             </label>
 
@@ -77,7 +84,7 @@ export default function InventoryForm({
           </div>
 
           <div>
-            <label className="mb-2 block font-medium">
+            <label className="block mb-2 font-medium">
               Sorani Name
             </label>
 
@@ -89,7 +96,23 @@ export default function InventoryForm({
           </div>
 
           <div>
-            <label className="mb-2 block font-medium">
+            <label className="block mb-2 font-medium">
+              Item Class
+            </label>
+
+            <select
+              name="itemClass"
+              defaultValue={item?.itemClass ?? "INVENTORY"}
+              className="w-full rounded-lg border p-3"
+            >
+              <option value="INVENTORY">Inventory</option>
+              <option value="OFFICE_ASSET">Office Asset</option>
+              <option value="EQUIPMENT">Equipment</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="block mb-2 font-medium">
               Category
             </label>
 
@@ -112,7 +135,7 @@ export default function InventoryForm({
           </div>
 
           <div>
-            <label className="mb-2 block font-medium">
+            <label className="block mb-2 font-medium">
               Unit
             </label>
 
@@ -135,23 +158,137 @@ export default function InventoryForm({
           </div>
 
           <div>
-            <label className="mb-2 block font-medium">
-              Unit Price
+            <label className="block mb-2 font-medium">
+              Opening Stock
             </label>
 
             <input
-              name="unitPrice"
+              type="number"
+              name="openingStock"
+              defaultValue={item?.openingStock ?? 0}
+              className="w-full rounded-lg border p-3"
+            />
+          </div>
+
+          <div>
+            <label className="block mb-2 font-medium">
+              Minimum Stock
+            </label>
+
+            <input
+              type="number"
+              name="minimumStock"
+              defaultValue={item?.minimumStock ?? 0}
+              className="w-full rounded-lg border p-3"
+            />
+          </div>
+
+          <div>
+            <label className="block mb-2 font-medium">
+              Maximum Stock
+            </label>
+
+            <input
+              type="number"
+              name="maximumStock"
+              defaultValue={item?.maximumStock ?? ""}
+              className="w-full rounded-lg border p-3"
+            />
+          </div>
+
+          <div>
+            <label className="block mb-2 font-medium">
+              Cost Price
+            </label>
+
+            <input
               type="number"
               step="0.01"
-              defaultValue={item?.unitPrice?.toString()}
+              name="costPrice"
+              defaultValue={item?.costPrice ?? 0}
               className="w-full rounded-lg border p-3"
-              required
+            />
+          </div>
+
+          <div>
+            <label className="block mb-2 font-medium">
+              Selling Price
+            </label>
+
+            <input
+              type="number"
+              step="0.01"
+              name="sellingPrice"
+              defaultValue={item?.sellingPrice ?? 0}
+              className="w-full rounded-lg border p-3"
+            />
+          </div>
+
+          <div>
+            <label className="block mb-2 font-medium">
+              Shelf
+            </label>
+
+            <input
+              name="shelf"
+              defaultValue={item?.shelf ?? ""}
+              className="w-full rounded-lg border p-3"
+            />
+          </div>
+
+          <div>
+            <label className="block mb-2 font-medium">
+              Box
+            </label>
+
+            <input
+              name="box"
+              defaultValue={item?.box ?? ""}
+              className="w-full rounded-lg border p-3"
+            />
+          </div>
+
+          <div>
+            <label className="block mb-2 font-medium">
+              Barcode
+            </label>
+
+            <input
+              name="barcode"
+              defaultValue={item?.barcode ?? ""}
+              className="w-full rounded-lg border p-3"
+            />
+          </div>
+
+          <div>
+            <label className="block mb-2 font-medium">
+              QR Code
+            </label>
+
+            <input
+              name="qrCode"
+              defaultValue={item?.qrCode ?? ""}
+              className="w-full rounded-lg border p-3"
             />
           </div>
 
         </div>
 
+        <div>
+          <label className="block mb-2 font-medium">
+            Notes
+          </label>
+
+          <textarea
+            name="notes"
+            rows={4}
+            defaultValue={item?.notes ?? ""}
+            className="w-full rounded-lg border p-3"
+          />
+        </div>
+
         <button
+          type="submit"
           className="rounded-lg bg-black px-6 py-3 text-white"
         >
           {item ? "Update Item" : "Save Item"}

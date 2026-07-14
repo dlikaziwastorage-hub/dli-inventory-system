@@ -7,6 +7,9 @@ import InventoryTable from "@/components/tables/InventoryTable";
 
 export default async function InventoryPage() {
   const itemsRaw = await prisma.inventoryItem.findMany({
+  where: {
+    isActive: true,
+  },
     include: {
       category: true,
       unit: true,
@@ -17,8 +20,17 @@ export default async function InventoryPage() {
   });
 
   const items = itemsRaw.map((item) => ({
-    ...item,
-    unitPrice: Number(item.unitPrice),
+    id: item.id,
+    itemCode: item.itemCode,
+    name: item.name,
+    soraniName: item.soraniName,
+    currentStock: item.currentStock,
+
+    // Use sellingPrice since InventoryTable displays unitPrice
+    unitPrice: Number(item.sellingPrice),
+
+    category: item.category,
+    unit: item.unit,
   }));
 
   return (
@@ -29,7 +41,7 @@ export default async function InventoryPage() {
         action={
           <Link
             href="/dashboard/inventory/new"
-            className="rounded-lg bg-black px-5 py-2 text-white"
+            className="rounded-lg bg-black px-4 py-2 text-white"
           >
             + Add Item
           </Link>
